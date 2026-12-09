@@ -214,11 +214,11 @@
 </header>
 
 <nav class="tabs">
-  <button class="active" onclick="showTab('oral', this)">1. Oral Final (Wed 12/9)</button>
-  <button onclick="showTab('cards', this)">2. Picture Flashcards</button>
-  <button onclick="showTab('writing', this)">3. Writing Final (Fri 12/11)</button>
-  <button onclick="showTab('cheat', this)">4. Visual Cheat Sheet</button>
-  <button onclick="showTab('snake', this)">?? Snake Vocab</button>
+  <button class="active" data-tab="oral" onclick="showTab('oral', this)">1. Oral Final (Wed 12/9)</button>
+  <button data-tab="cards" onclick="showTab('cards', this)">2. Picture Flashcards</button>
+  <button data-tab="writing" onclick="showTab('writing', this)">3. Writing Final (Fri 12/11)</button>
+  <button data-tab="cheat" onclick="showTab('cheat', this)">4. Visual Cheat Sheet</button>
+  <button data-tab="snake" onclick="showTab('snake', this)">?? Snake Vocab</button>
 </nav>
 
 <!-- ==================== TAB 1: ORAL FINAL ==================== -->
@@ -1186,6 +1186,15 @@ if (document.readyState === 'loading') { document.addEventListener('DOMContentLo
   } catch (err) { console.error('Init error:', err); }
 });
 Object.assign(window, { stopAudio: typeof stopAudio !== 'undefined' ? stopAudio : undefined, speak: typeof speak !== 'undefined' ? speak : undefined, showTab: typeof showTab !== 'undefined' ? showTab : undefined, filterCards: typeof filterCards !== 'undefined' ? filterCards : undefined, flipCard: typeof flipCard !== 'undefined' ? flipCard : undefined, speakCurrentCard: typeof speakCurrentCard !== 'undefined' ? speakCurrentCard : undefined, markCard: typeof markCard !== 'undefined' ? markCard : undefined, toggleAllWriting: typeof toggleAllWriting !== 'undefined' ? toggleAllWriting : undefined, renderPhoneTiles: typeof renderPhoneTiles !== 'undefined' ? renderPhoneTiles : undefined, setPhonePreset: typeof setPhonePreset !== 'undefined' ? setPhonePreset : undefined, speakPhone: typeof speakPhone !== 'undefined' ? speakPhone : undefined, toggleQ5English: typeof toggleQ5English !== 'undefined' ? toggleQ5English : undefined, resetSnakeGame: typeof resetSnakeGame !== 'undefined' ? resetSnakeGame : undefined, startOrRestartSnake: typeof startOrRestartSnake !== 'undefined' ? startOrRestartSnake : undefined, togglePauseSnake: typeof togglePauseSnake !== 'undefined' ? togglePauseSnake : undefined, setSnakeDir: typeof setSnakeDir !== 'undefined' ? setSnakeDir : undefined, speakSnakePrompt: typeof speakSnakePrompt !== 'undefined' ? speakSnakePrompt : undefined });
+
+document.addEventListener('click', (ev) => {
+  const tabBtn = ev.target.closest('nav.tabs button[data-tab]');
+  if (tabBtn) {
+    ev.preventDefault();
+    if (typeof window.showTab === 'function') window.showTab(tabBtn.getAttribute('data-tab'), tabBtn);
+  }
+});
+
 </script>
 </body>
 </html>
