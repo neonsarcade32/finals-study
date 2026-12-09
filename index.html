@@ -551,6 +551,8 @@
 </section>
 
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+  try {
 const passageText = "Ciao! Mi chiamo Gianni e sono uno studente. Oggi è lunedì e vado a scuola con la mia famiglia. In classe c'è un professore simpatico e gli studenti sono bravi. Che cosa c'è sul banco? C'è il foglio di carta e l'orologio del professore. La lezione inizia alle otto e un quarto! Chicago è una città grande. Ogni giorno mi sveglio alle sei di mattina.";
 
 let _voices = [];
@@ -659,8 +661,10 @@ function speak(text, rate = 0.9) {
 function showTab(id, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
+  const panel = document.getElementById(id);
+  if (panel) panel.classList.add('active');
+  const activeBtn = btn || document.querySelector(`nav.tabs button[onclick*="'${id}'"]`);
+  if (activeBtn) activeBtn.classList.add('active');
 }
 
 function clockSVG(h, m) {
@@ -902,7 +906,7 @@ function toggleQ5English() {
 
 const ORAL_SNAKE_BANK = [
   { mode:'oral', prompt:'Q1 Name: "Mi chiamo..."', it:'Mi chiamo Charlie', speak:'Mi chiamo Charlie', hint:'Q1 (1 pt): state your name' },
-  { mode:'oral', prompt:'Q1 Feeling: "so-so"', it:'Cos? cos?', speak:'Cos? cos?', hint:'Q1 (1 pt): feeling / emotion' },
+  { mode:'oral', prompt:'Q1 Feeling: "so-so"', it:'Così così', speak:'Così così', hint:'Q1 (1 pt): feeling / emotion' },
   { mode:'oral', prompt:'Q1 Origin: "I am from Chicago"', it:'Sono di Chicago', speak:'Sono di Chicago', hint:'Q1 (1 pt): origin' },
   { mode:'oral', prompt:'Q2: "I am tall, good, calm. I am American."', it:'Sono alto, bravo e calmo. Sono americano.', speak:'Sono alto, bravo e calmo. Sono americano.', hint:'Q2 (3 pts): verb + 3 adjectives + nationality' },
   { mode:'oral', prompt:'Q3 (8:00 AM morning greeting)', it:'Buongiorno', speak:'Buongiorno', hint:'Q3: 7:00?11:00 AM ? Buongiorno' },
@@ -1168,6 +1172,8 @@ document.addEventListener('keydown', e => {
   resetSnakeGame();
 })();
 
+  } catch (err) { console.error('Init error:', err); }
+});
 </script>
 </body>
 </html>
