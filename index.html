@@ -462,15 +462,45 @@
 <script>
 const passageText = "Ciao! Mi chiamo Gianni e sono uno studente. Oggi è lunedì e vado a scuola con la mia famiglia. In classe c'è un professore simpatico e gli studenti sono bravi. Che cosa c'è sul banco? C'è il foglio di carta e l'orologio del professore. La lezione inizia alle otto e un quarto! Chicago è una città grande. Ogni giorno mi sveglio alle sei di mattina.";
 
+let _voices = [];
+let _currentUtterance = null;
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  _voices = speechSynthesis.getVoices() || [];
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
 function speak(text, rate = 0.9) {
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'it-IT';
-  u.rate = rate;
-  const voices = speechSynthesis.getVoices();
-  const itVoice = voices.find(v => v.lang.toLowerCase().startsWith('it'));
-  if (itVoice) u.voice = itVoice;
-  speechSynthesis.speak(u);
+  if (!('speechSynthesis' in window)) {
+    alert('Speech synthesis is not supported in this browser.');
+    return;
+  }
+  const runSpeak = () => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'it-IT';
+    u.rate = rate;
+    u.volume = 1;
+    const voices = _voices.length ? _voices : (speechSynthesis.getVoices() || []);
+    const itVoice =
+      voices.find(v => v.lang.toLowerCase() === 'it-it' && v.localService) ||
+      voices.find(v => v.lang.toLowerCase().startsWith('it') && v.localService) ||
+      voices.find(v => v.lang.toLowerCase().startsWith('it'));
+    if (itVoice) u.voice = itVoice;
+    _currentUtterance = u; // prevent iOS Safari GC bug
+    u.onend = () => { _currentUtterance = null; };
+    u.onerror = () => { _currentUtterance = null; };
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
+  };
+  if (speechSynthesis.speaking || speechSynthesis.pending) {
+    speechSynthesis.cancel();
+    setTimeout(runSpeak, 60);
+  } else {
+    runSpeak();
+  }
 }
 
 function showTab(id, btn) {
