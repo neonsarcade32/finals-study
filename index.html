@@ -515,6 +515,7 @@
       <div>Best: <span id="sn-best" style="color:var(--amber)">0</span></div>
       <div>Streak: <span id="sn-streak" style="color:var(--blue)">0</span></div>
       <select id="sn-mode" onchange="resetSnakeGame()" style="background:#0b1220;color:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:.82rem;font-weight:600">
+        <option value="oral" selected>Oral Final (Q1?Q7)</option>
         <option value="all">All Italian I</option>
         <option value="essere">Essere (IT ? EN)</option>
         <option value="numbers">Numbers & Time</option>
@@ -898,6 +899,26 @@ function toggleQ5English() {
 }
 
 
+
+const ORAL_SNAKE_BANK = [
+  { mode:'oral', prompt:'Q1 Name: "Mi chiamo..."', it:'Mi chiamo Charlie', speak:'Mi chiamo Charlie', hint:'Q1 (1 pt): state your name' },
+  { mode:'oral', prompt:'Q1 Feeling: "so-so"', it:'Cos? cos?', speak:'Cos? cos?', hint:'Q1 (1 pt): feeling / emotion' },
+  { mode:'oral', prompt:'Q1 Origin: "I am from Chicago"', it:'Sono di Chicago', speak:'Sono di Chicago', hint:'Q1 (1 pt): origin' },
+  { mode:'oral', prompt:'Q2: "I am tall, good, calm. I am American."', it:'Sono alto, bravo e calmo. Sono americano.', speak:'Sono alto, bravo e calmo. Sono americano.', hint:'Q2 (3 pts): verb + 3 adjectives + nationality' },
+  { mode:'oral', prompt:'Q3 (8:00 AM morning greeting)', it:'Buongiorno', speak:'Buongiorno', hint:'Q3: 7:00?11:00 AM ? Buongiorno' },
+  { mode:'oral', prompt:'Q3 (7:15 PM evening greeting)', it:'Buonasera', speak:'Buonasera', hint:'Q3: 6:00?9:00 PM ? Buonasera' },
+  { mode:'oral', prompt:'Q3 (11:30 PM / Midnight)', it:'Buonanotte', speak:'Buonanotte', hint:'Q3: late night / midnight ? Buonanotte' },
+  { mode:'oral', prompt:'Q4 Singular ("There is a book")', it:"C'? un libro", speak:"C'? un libro", hint:'Q4 (1.5 pts): c'? + singular' },
+  { mode:'oral', prompt:'Q4 Plural ("There are the books")', it:'Ci sono i libri', speak:'Ci sono i libri', hint:'Q4 (1.5 pts): ci sono + plural' },
+  { mode:'oral', prompt:'Q5 Essere: "we are"', it:'noi siamo', speak:'noi siamo', hint:'Q5: teacher says IT ? you say EN' },
+  { mode:'oral', prompt:'Q5 Essere: "you all are"', it:'voi siete', speak:'voi siete', hint:'Q5: teacher says IT ? you say EN' },
+  { mode:'oral', prompt:'Q5 Essere: "they are"', it:'loro sono', speak:'loro sono', hint:'Q5: teacher says IT ? you say EN' },
+  { mode:'oral', prompt:'Q6 Spell C ? H ? A', it:'ci, acca, a', speak:'ci, acca, a', hint:'Q6 (2 pts): Italian letter names' },
+  { mode:'oral', prompt:'Q6 Last 4 paired: 87 ? 85', it:'ottantasette, ottantacinque', speak:'ottantasette, ottantacinque', hint:'Q6 (2 pts): 87 and 85 in Italian' },
+  { mode:'oral', prompt:'Q7 Passage: "Oggi ? luned? e vado..."', it:'con la mia famiglia', speak:'con la mia famiglia', hint:'Q7 (6 pts): watch soft gl in famiglia' },
+  { mode:'oral', prompt:'Q7 Passage: "...il foglio di carta e..."', it:"l'orologio del professore", speak:"l'orologio del professore", hint:'Q7 (6 pts): smooth elision on l'orologio' }
+];
+
 const SNAKE_BANK = [
   { mode:'essere', prompt:'I am', it:'io sono', speak:'io sono', hint:'Essere: 1st person singular' },
   { mode:'essere', prompt:'you are (informal)', it:'tu sei', speak:'tu sei', hint:'Essere: 2nd person singular' },
@@ -929,9 +950,10 @@ try { snBest = parseInt(localStorage.getItem('italian_snake_best') || '0', 10) |
 
 function getModePool() {
   const sel = document.getElementById('sn-mode');
-  const m = sel ? sel.value : 'all';
-  const pool = m === 'all' ? SNAKE_BANK : SNAKE_BANK.filter(item => item.mode === m);
-  return pool.length ? pool : SNAKE_BANK;
+  const m = sel ? sel.value : 'oral';
+  if (m === 'oral') return ORAL_SNAKE_BANK;
+  const pool = m === 'all' ? [...ORAL_SNAKE_BANK, ...SNAKE_BANK] : SNAKE_BANK.filter(item => item.mode === m);
+  return pool.length ? pool : ORAL_SNAKE_BANK;
 }
 
 function speakSnakePrompt() {
