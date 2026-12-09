@@ -331,7 +331,7 @@
         <div class="tile" onclick="speak('i',0.85)"><span class="big">I</span><span class="it">i</span><span class="say">ee</span></div>
         <div class="tile" onclick="speak('e',0.85)"><span class="big">E</span><span class="it">e</span><span class="say">eh</span></div>
       </div>
-      <div style="font-weight:700;font-size:.92rem;margin-top:6px">B. Phone number (2 pts ? type yours below; saved only on your device):</div>
+      <div style="font-weight:700;font-size:.92rem;margin-top:6px">B. Phone number (2 pts ? first 6 single, last 4 paired; saved only on your device):</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <input id="phone-input" type="tel" placeholder="Enter 10-digit number" style="background:#0b1220;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:.95rem;width:185px" oninput="renderPhoneTiles(this.value)" />
         <button class="btn" onclick="setPhonePreset('8473924050')">?? Use School #</button>
@@ -519,6 +519,10 @@ const AUDIO_MAP = {
   "sei|norm": "audio/d_6.mp3",
   "sette|norm": "audio/d_7.mp3",
   "otto|norm": "audio/d_8.mp3",
+    "quaranta|norm": "audio/p_40.mp3",
+  "cinquanta|norm": "audio/p_50.mp3",
+  "ottantacinque|norm": "audio/p_85.mp3",
+  "ottantasette|norm": "audio/p_87.mp3",
   "nove|norm": "audio/d_9.mp3",
   [passageText + "|norm"]: "audio/q7_norm.mp3",
   [passageText + "|slow"]: "audio/q7_slow.mp3"
@@ -713,38 +717,96 @@ const digitMap = {
   '6': ['sei', 'seh-ee'], '7': ['sette', 'SEHT-teh'], '8': ['otto', 'OHT-toh'],
   '9': ['nove', 'NOH-veh']
 };
+const pairMapAudio = { '40': 'audio/p_40.mp3', '50': 'audio/p_50.mp3', '85': 'audio/p_85.mp3', '87': 'audio/p_87.mp3' };
+
+function twoDigitToItalian(pairStr) {
+  const n = parseInt(pairStr, 10);
+  if (pairStr.startsWith('0')) {
+    const [it, say] = digitMap[pairStr[1]];
+    return ['zero ' + it, 'DZEH-roh ' + say];
+  }
+  const teens = {
+    10: ['dieci', 'DYEH-chee'], 11: ['undici', 'OON-dee-chee'], 12: ['dodici', 'DOH-dee-chee'],
+    13: ['tredici', 'TREH-dee-chee'], 14: ['quattordici', 'kwaht-TOR-dee-chee'],
+    15: ['quindici', 'KWEEN-dee-chee'], 16: ['sedici', 'SEH-dee-chee'],
+    17: ['diciassette', 'dee-chahs-SEHT-teh'], 18: ['diciotto', 'dee-CHOHT-toh'],
+    19: ['diciannove', 'dee-chahn-NOH-veh']
+  };
+  if (teens[n]) return teens[n];
+  const tens = {
+    2: ['venti', 'VEHN-tee'], 3: ['trenta', 'TREHN-tah'], 4: ['quaranta', 'kwah-RAHN-tah'],
+    5: ['cinquanta', 'cheen-KWAHN-tah'], 6: ['sessanta', 'sehs-SAHN-tah'],
+    7: ['settanta', 'seht-TAHN-tah'], 8: ['ottanta', 'oht-TAHN-tah'], 9: ['novanta', 'noh-VAHN-tah']
+  };
+  const t = Math.floor(n / 10), o = n % 10;
+  const [tIt, tSay] = tens[t];
+  if (o === 0) return [tIt, tSay];
+  const [oIt, oSay] = digitMap[String(o)];
+  const baseIt = (o === 1 || o === 8) ? tIt.slice(0, -1) : tIt;
+  const baseSay = (o === 1 || o === 8) ? tSay.replace(/-[^-]+$/, '') : tSay.toLowerCase();
+  return [baseIt + oIt, baseSay + '-' + oSay];
+}
+
+function getPhoneTokens(digits) {
+  if (digits.length === 10) {
+    const tokens = [];
+    for (let i = 0; i < 6; i++) {
+      const d = digits[i];
+      const [it, say] = digitMap[d];
+      tokens.push({ display: d, it, say, audio: 'audio/d_' + d + '.mp3' });
+    }
+    for (const pair of [digits.slice(6, 8), digits.slice(8, 10)]) {
+      const [it, say] = twoDigitToItalian(pair);
+      tokens.push({ display: pair, it, say, audio: pairMapAudio[pair] || null });
+    }
+    return tokens;
+  }
+  return digits.split('').map(d => {
+    const [it, say] = digitMap[d];
+    return { display: d, it, say, audio: 'audio/d_' + d + '.mp3' };
+  });
+}
+
 function renderPhoneTiles(val) {
   const digits = (val || '').replace(/\D/g, '').slice(0, 12);
   try { localStorage.setItem('italian_phone_num', digits); } catch(e) {}
   const el = document.getElementById('phone-tiles');
   if (!digits) { el.innerHTML = '<span style="color:var(--muted);font-size:.85rem">Type digits above to generate clickable Italian tiles.</span>'; return; }
-  el.innerHTML = digits.split('').map(d => {
-    const [it, say] = digitMap[d];
-    return `<div class="tile" onclick="speak('${it}',0.85)"><span class="big">${d}</span><span class="it">${it}</span><span class="say">${say}</span></div>`;
-  }).join('');
+  const tokens = getPhoneTokens(digits);
+  el.innerHTML = tokens.map(t =>
+    `<div class="tile" onclick="speak('${t.it}',0.85)"><span class="big">${t.display}</span><span class="it">${t.it}</span><span class="say">${t.say}</span></div>`
+  ).join('');
 }
+
 function setPhonePreset(num) {
   const inp = document.getElementById('phone-input');
   inp.value = num;
   renderPhoneTiles(num);
 }
+
 function speakPhone(rate) {
   stopAudio();
   const digits = (document.getElementById('phone-input').value || '').replace(/\D/g, '');
   if (!digits) return;
   const isSlow = rate <= 0.7;
-  _phoneQueue = digits.split('');
+  _phoneQueue = getPhoneTokens(digits);
   const playNext = () => {
     if (!_phoneQueue.length) return;
-    const d = _phoneQueue.shift();
-    playMp3('audio/d_' + d + '.mp3', isSlow ? 0.82 : 1.0, () => {
-      if (_phoneQueue.length) {
-        _phoneTimer = setTimeout(playNext, isSlow ? 360 : 90);
-      }
-    });
+    const tok = _phoneQueue.shift();
+    if (tok.audio) {
+      playMp3(tok.audio, isSlow ? 0.78 : 1.0, () => {
+        if (_phoneQueue.length) _phoneTimer = setTimeout(playNext, isSlow ? 380 : 100);
+      });
+    } else if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(tok.it);
+      u.lang = 'it-IT'; u.rate = isSlow ? 0.7 : 0.9;
+      u.onend = () => { if (_phoneQueue.length) _phoneTimer = setTimeout(playNext, isSlow ? 380 : 100); };
+      speechSynthesis.speak(u);
+    }
   };
   playNext();
 }
+
 (function initPhone() {
   let saved = '';
   try { saved = localStorage.getItem('italian_phone_num') || ''; } catch(e) {}
