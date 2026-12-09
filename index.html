@@ -286,19 +286,35 @@
     <!-- Q5 -->
     <div class="card">
       <div class="card-head"><span class="q-badge">Question 5</span><span class="pts">3 pts</span></div>
-      <div class="visual-box" style="flex-direction:column;gap:6px">
-        <div style="font-weight:800;color:var(--amber)">Coniuga ESSERE (to be)</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;font-size:.98rem;font-weight:700">
-          <span>👤 io <strong style="color:var(--green)">sono</strong></span>
-          <span>👥 noi <strong style="color:var(--green)">siamo</strong></span>
-          <span>👉 tu <strong style="color:var(--green)">sei</strong></span>
-          <span>👥 voi <strong style="color:var(--green)">siete</strong></span>
-          <span>🧑 lui/lei <strong style="color:var(--green)">è</strong></span>
-          <span>👨‍👩‍👧‍👦 loro <strong style="color:var(--green)">sono</strong></span>
+      <div class="visual-box" style="flex-direction:column;gap:8px;align-items:stretch">
+        <div style="text-align:center">
+          <div style="font-weight:800;color:var(--amber)">ESSERE ? Italian → English</div>
+          <div style="font-size:.78rem;color:var(--muted)">Teacher says Italian → You say the English meaning (tap any row to hear)</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.92rem;font-weight:700">
+          <div onclick="speak('io sono',0.85)" style="cursor:pointer;background:#111c33;border:1px solid var(--border);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;gap:6px">
+            <span>io <strong style="color:var(--blue)">sono</strong></span><span class="q5-en" style="color:var(--green)">I am</span>
+          </div>
+          <div onclick="speak('noi siamo',0.85)" style="cursor:pointer;background:#111c33;border:1px solid var(--border);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;gap:6px">
+            <span>noi <strong style="color:var(--blue)">siamo</strong></span><span class="q5-en" style="color:var(--green)">we are</span>
+          </div>
+          <div onclick="speak('tu sei',0.85)" style="cursor:pointer;background:#111c33;border:1px solid var(--border);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;gap:6px">
+            <span>tu <strong style="color:var(--blue)">sei</strong></span><span class="q5-en" style="color:var(--green)">you are</span>
+          </div>
+          <div onclick="speak('voi siete',0.85)" style="cursor:pointer;background:#111c33;border:1px solid var(--border);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;gap:6px">
+            <span>voi <strong style="color:var(--blue)">siete</strong></span><span class="q5-en" style="color:var(--green)">you all are</span>
+          </div>
+          <div onclick="speak('lui è, lei è',0.85)" style="cursor:pointer;background:#111c33;border:1px solid var(--border);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;gap:6px">
+            <span>lui/lei <strong style="color:var(--blue)">è</strong></span><span class="q5-en" style="color:var(--green)">he / she is</span>
+          </div>
+          <div onclick="speak('loro sono',0.85)" style="cursor:pointer;background:#111c33;border:1px solid var(--border);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;gap:6px">
+            <span>loro <strong style="color:var(--blue)">sono</strong></span><span class="q5-en" style="color:var(--green)">they are</span>
+          </div>
         </div>
       </div>
       <div class="btn-row">
         <button class="btn" onclick="speak('io sono, tu sei, lui è, lei è, noi siamo, voi siete, loro sono', 0.85)">🔊 Listen All 6</button>
+        <button class="btn green" id="q5-toggle-btn" onclick="toggleQ5English()">🙈 Hide English (Quiz)</button>
       </div>
     </div>
 
@@ -555,9 +571,12 @@ const allCards = [
   {cat:'time', visual:'☀️🌙', front:'It is noon / It is midnight', back:'È mezzogiorno. / È mezzanotte.', speak:'È mezzogiorno. È mezzanotte.', hint:'Both use singular "È"'},
   {cat:'articles', visual:'🏷️', front:'"the" before s+consonant or z (masc.)', back:'lo (sg) / gli (pl)', speak:'lo studente, gli studenti', hint:'lo studente, lo zaino → gli studenti, gli zaini'},
   {cat:'articles', visual:'🏷️', front:'"a/an" before feminine vowel (amica, aula)', back:"un' (with apostrophe!)", speak:"un'amica, un'aula", hint:'Masculine "un amico" has NO apostrophe; feminine "un\'amica" HAS one'},
-  {cat:'essere', visual:'⚡', front:'I am / You (informal) are', back:'io sono / tu sei', speak:'io sono, tu sei', hint:'Irregular verb essere'},
-  {cat:'essere', visual:'⚡', front:'He/She is / We are', back:'lui/lei è / noi siamo', speak:'lui è, noi siamo', hint:'Remember the grave accent on è!'},
-  {cat:'essere', visual:'⚡', front:'You all are / They are', back:'voi siete / loro sono', speak:'voi siete, loro sono', hint:'Both io and loro are "sono"'},
+  {cat:'essere', visual:'⚡', front:'io sono', back:'I am', speak:'io sono', hint:'Teacher says Italian → you say English!'},
+  {cat:'essere', visual:'⚡', front:'tu sei', back:'you are (informal)', speak:'tu sei', hint:'Teacher says Italian → you say English!'},
+  {cat:'essere', visual:'⚡', front:'lui è / lei è', back:'he is / she is', speak:'lui è, lei è', hint:'lui = he, lei = she'},
+  {cat:'essere', visual:'⚡', front:'noi siamo', back:'we are', speak:'noi siamo', hint:'noi = we'},
+  {cat:'essere', visual:'⚡', front:'voi siete', back:'you all are', speak:'voi siete', hint:'voi = you all (plural)'},
+  {cat:'essere', visual:'⚡', front:'loro sono', back:'they are', speak:'loro sono', hint:'Both io and loro use sono!'},
   {cat:'numbers', visual:'2️⃣1️⃣', front:'21 & 38 (compound rule!)', back:'ventuno / trentotto', speak:'ventuno, trentotto', hint:'Drop the final vowel of the ten before uno or otto!'},
   {cat:'numbers', visual:'💯', front:'30, 40, 50, 60, 70, 80, 90, 100', back:'trenta, quaranta, cinquanta, sessanta, settanta, ottanta, novanta, cento', speak:'trenta, quaranta, cinquanta, sessanta, settanta, ottanta, novanta, cento', hint:'Watch spelling: quaranta, settanta, ottanta'}
 ];
@@ -661,6 +680,16 @@ function speakPhone(rate) {
   try { saved = localStorage.getItem('italian_phone_num') || ''; } catch(e) {}
   setPhonePreset(saved || '8473924050');
 })();
+
+
+let q5Hidden = false;
+function toggleQ5English() {
+  q5Hidden = !q5Hidden;
+  document.querySelectorAll('.q5-en').forEach(el => {
+    el.style.visibility = q5Hidden ? 'hidden' : 'visible';
+  });
+  document.getElementById('q5-toggle-btn').textContent = q5Hidden ? '👁 Show English' : '🙈 Hide English (Quiz)';
+}
 
 </script>
 </body>
