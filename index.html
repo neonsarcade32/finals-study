@@ -364,7 +364,7 @@
     <div class="btn-row">
       <button class="btn green" onclick="speak(passageText, 0.9)">🔊 Listen Normal Speed</button>
       <button class="btn" onclick="speak(passageText, 0.65)">🐢 Listen Slow (Practice Along)</button>
-      <button class="btn red" onclick="speechSynthesis.cancel()">⏹ Stop Audio</button>
+      <button class="btn red" onclick="stopAudio()">⏹ Stop Audio</button>
     </div>
   </div>
 </section>
@@ -480,6 +480,60 @@ const passageText = "Ciao! Mi chiamo Gianni e sono uno studente. Oggi è lunedì
 
 let _voices = [];
 let _currentUtterance = null;
+const _audioEl = new Audio();
+let _phoneTimer = null;
+let _phoneQueue = [];
+
+const AUDIO_MAP = {
+  "Mi chiamo Charlie. Cos? cos?. Sono di Chicago.|norm": "audio/q1_norm.mp3",
+  "Mi chiamo Charlie. Cos? cos?. Sono di Chicago.|slow": "audio/q1_slow.mp3",
+  "Sono alto, bravo e calmo. Sono americano.|norm": "audio/q2_norm.mp3",
+  "Sono alto, bravo e calmo. Sono americano.|slow": "audio/q2_slow.mp3",
+  "Buongiorno|norm": "audio/q3_buongiorno.mp3",
+  "Buonasera|norm": "audio/q3_buonasera.mp3",
+  "Buonanotte|norm": "audio/q3_buonanotte.mp3",
+  "C'? un libro. Ci sono i libri.|norm": "audio/q4_norm.mp3",
+  "C'? un libro. Ci sono i libri.|slow": "audio/q4_slow.mp3",
+  "io sono, tu sei, lui ?, lei ?, noi siamo, voi siete, loro sono|norm": "audio/q5_all.mp3",
+  "io sono|norm": "audio/q5_io.mp3",
+  "tu sei|norm": "audio/q5_tu.mp3",
+  "lui ?, lei ?|norm": "audio/q5_luilei.mp3",
+  "noi siamo|norm": "audio/q5_noi.mp3",
+  "voi siete|norm": "audio/q5_voi.mp3",
+  "loro sono|norm": "audio/q5_loro.mp3",
+  "ci, acca, a, erre, elle, i, e|norm": "audio/q6_spell.mp3",
+  "ci, acca, a, erre, elle, i, e|slow": "audio/q6_spell.mp3",
+  "ci|norm": "audio/let_c.mp3",
+  "acca|norm": "audio/let_h.mp3",
+  "a|norm": "audio/let_a.mp3",
+  "erre|norm": "audio/let_r.mp3",
+  "elle|norm": "audio/let_l.mp3",
+  "i|norm": "audio/let_i.mp3",
+  "e|norm": "audio/let_e.mp3",
+  "zero|norm": "audio/d_0.mp3",
+  "uno|norm": "audio/d_1.mp3",
+  "due|norm": "audio/d_2.mp3",
+  "tre|norm": "audio/d_3.mp3",
+  "quattro|norm": "audio/d_4.mp3",
+  "cinque|norm": "audio/d_5.mp3",
+  "sei|norm": "audio/d_6.mp3",
+  "sette|norm": "audio/d_7.mp3",
+  "otto|norm": "audio/d_8.mp3",
+  "nove|norm": "audio/d_9.mp3",
+  [passageText + "|norm"]: "audio/q7_norm.mp3",
+  [passageText + "|slow"]: "audio/q7_slow.mp3"
+};
+
+function stopAudio() {
+  if (_phoneTimer) { clearTimeout(_phoneTimer); _phoneTimer = null; }
+  _phoneQueue = [];
+  _audioEl.onended = null;
+  try { _audioEl.pause(); _audioEl.currentTime = 0; } catch(e) {}
+  if ('speechSynthesis' in window) {
+    try { speechSynthesis.cancel(); } catch(e) {}
+  }
+}
+
 function loadVoices() {
   if (!('speechSynthesis' in window)) return;
   _voices = speechSynthesis.getVoices() || [];
@@ -489,34 +543,38 @@ if ('speechSynthesis' in window) {
   speechSynthesis.onvoiceschanged = loadVoices;
 }
 
+function playMp3(src, playbackRate = 1.0, onEnd = null) {
+  _audioEl.onended = onEnd;
+  _audioEl.src = src;
+  _audioEl.playbackRate = playbackRate;
+  _audioEl.play().catch(() => {});
+}
+
 function speak(text, rate = 0.9) {
-  if (!('speechSynthesis' in window)) {
-    alert('Speech synthesis is not supported in this browser.');
+  stopAudio();
+  const isSlow = rate <= 0.72;
+  const clip = AUDIO_MAP[text + (isSlow ? "|slow" : "|norm")] || AUDIO_MAP[text + "|norm"];
+  if (clip) {
+    const pbRate = (isSlow && !clip.endsWith("_slow.mp3") && !clip.endsWith("_spell.mp3")) ? 0.72 : 1.0;
+    playMp3(clip, pbRate);
     return;
   }
-  const runSpeak = () => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'it-IT';
-    u.rate = rate;
-    u.volume = 1;
-    const voices = _voices.length ? _voices : (speechSynthesis.getVoices() || []);
-    const itVoice =
-      voices.find(v => v.lang.toLowerCase() === 'it-it' && v.localService) ||
-      voices.find(v => v.lang.toLowerCase().startsWith('it') && v.localService) ||
-      voices.find(v => v.lang.toLowerCase().startsWith('it'));
-    if (itVoice) u.voice = itVoice;
-    _currentUtterance = u; // prevent iOS Safari GC bug
-    u.onend = () => { _currentUtterance = null; };
-    u.onerror = () => { _currentUtterance = null; };
-    speechSynthesis.resume();
-    speechSynthesis.speak(u);
-  };
-  if (speechSynthesis.speaking || speechSynthesis.pending) {
-    speechSynthesis.cancel();
-    setTimeout(runSpeak, 60);
-  } else {
-    runSpeak();
-  }
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'it-IT';
+  u.rate = isSlow ? 0.7 : rate;
+  u.volume = 1;
+  const voices = _voices.length ? _voices : (speechSynthesis.getVoices() || []);
+  const itVoice =
+    voices.find(v => v.lang.toLowerCase() === 'it-it' && v.localService) ||
+    voices.find(v => v.lang.toLowerCase().startsWith('it') && v.localService) ||
+    voices.find(v => v.lang.toLowerCase().startsWith('it'));
+  if (itVoice) u.voice = itVoice;
+  _currentUtterance = u;
+  u.onend = () => { _currentUtterance = null; };
+  u.onerror = () => { _currentUtterance = null; };
+  speechSynthesis.resume();
+  speechSynthesis.speak(u);
 }
 
 function showTab(id, btn) {
@@ -671,9 +729,21 @@ function setPhonePreset(num) {
   renderPhoneTiles(num);
 }
 function speakPhone(rate) {
+  stopAudio();
   const digits = (document.getElementById('phone-input').value || '').replace(/\D/g, '');
   if (!digits) return;
-  speak(digits.split('').map(d => digitMap[d][0]).join(', '), rate);
+  const isSlow = rate <= 0.7;
+  _phoneQueue = digits.split('');
+  const playNext = () => {
+    if (!_phoneQueue.length) return;
+    const d = _phoneQueue.shift();
+    playMp3('audio/d_' + d + '.mp3', isSlow ? 0.82 : 1.0, () => {
+      if (_phoneQueue.length) {
+        _phoneTimer = setTimeout(playNext, isSlow ? 360 : 90);
+      }
+    });
+  };
+  playNext();
 }
 (function initPhone() {
   let saved = '';
